@@ -126,6 +126,8 @@ Dos equipos, cada uno en su propio computador y con su propia cuenta de Claude, 
 | Misma decisión de IA entre equipos | 93 % | |
 | Misma decisión de plagio entre equipos (ConPlag) | 95 % | |
 
+La meta de ayuda permitida (máximo 15 % señalado) junta dos tipos de ayuda con la misma cantidad de textos: corregir con IA (5,6 % señalado en ambos equipos) y reescribir con IA todo el texto propio (61 % en el equipo A y 72 % en el B). El 33 % y el 39 % son el promedio de los dos. En esos textos sí hubo IA, así que no son personas acusadas por escribir solas. Si la reescritura completa se toma como zona gris, la cifra baja al 5,6 % y cumple la meta. El detalle está en el informe.
+
 En resumen: las skills casi nunca acusan a quien no hizo trampa y se repiten bien entre corridas y entre equipos. La de IA detecta casi todo el texto hecho con IA, pero señala con frecuencia la reescritura completa con IA de un texto propio (falta decidir si es ayuda permitida o zona gris). La de plagio acierta cuando dice "fuerte", pero en modo normal encuentra menos de la mitad de los plagios y le cuestan los muy disfrazados. Sirven como apoyo para priorizar la revisión, no como juez automático.
 
 ## Limitaciones

@@ -61,6 +61,8 @@ La tabla muestra el porcentaje de textos señalados (nivel medio o más) en las 
 
 **Qué no funcionó.** Corregir con IA casi nunca se señala, y eso está bien. Pero cuando la IA reescribe todo el texto del estudiante, aunque las ideas sigan siendo suyas, la skill lo señala en 6 o 7 de cada 10 casos. En al menos un caso la IA dejó frases de chat como "Here is a rewritten version of the text", que prueban que se usó IA, pero no que el contenido sea de la IA.
 
+**Cómo se calcula la meta de ayuda permitida.** La meta cuenta cuántos textos con ayuda permitida quedan señalados (nivel medio o más), y acepta como máximo el 15 %. En la prueba hay dos tipos de ayuda permitida con la misma cantidad de textos (36 evaluaciones de cada uno por equipo): la IA que solo corrige el texto y la IA que reescribe todo el texto del estudiante. Por eso el 33 % y el 39 % son el promedio de esas dos filas de la tabla. En el equipo A es (5,6 % + 61 %) / 2 ≈ 33 %, es decir, 24 de 72. En el equipo B es (5,6 % + 72 %) / 2 ≈ 39 %, es decir, 28 de 72. Casi todo el exceso viene de la reescritura completa. Estos casos no son acusaciones a alguien que escribió solo: en todos hubo IA de verdad y la skill la detectó. Lo que está en discusión es si ese uso se permite. La mayoría quedó en nivel medio (16 de 24 en el equipo A y 17 de 28 en el B), y el resto en alto o muy alto.
+
 **Qué falta decidir.** Si reescribir todo el texto propio con IA cuenta como "zona gris", la tasa de ayuda permitida que se señala baja del 33-39 % al 5,6 % y cumple la meta (máximo 15 %). Si cuenta como ayuda permitida, hay que ajustar la skill.
 
 ## Resultados: detección de plagio
