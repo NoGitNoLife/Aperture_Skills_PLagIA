@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PlagIA: skills de calificación e integridad académica</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#1F3347;--body:#44566A;--acc:#46688A;--paper:#F8FAFC;--mist:#EDF2F8;--sky:#D9E6F2;--pastel:#A9C6DE;--soft:#C7D8E8;--line:#9DB7CF;--card:#FFFFFF;--bg:#E8EFF6;
+ --p0:#6C8DAA;--p1:#46688A;--p2:#3A5A7A;--p3:#2A4560;--p4:#1F3347;--e:cubic-bezier(.22,.8,.24,1)}
+:root[data-theme=dark],:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font-family:'Nunito Sans',system-ui,sans-serif}
+p,h1,h2{margin:0}
+em{font-style:italic;color:var(--acc)}
+h1,h2,.n,.fb,.eq,.bt{font-family:'EB Garamond',Georgia,serif;font-weight:500}
+
+/* fondo */
+#bg{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+#dots{position:absolute;inset:-40px;will-change:transform;background-image:radial-gradient(#BFD0E1 1.3px,transparent 1.7px);background-size:30px 30px;opacity:.6;animation:pan 60s linear infinite}
+@keyframes pan{to{transform:translate(30px,30px)}}
+.blob{position:absolute;border-radius:50%;will-change:transform;background:radial-gradient(closest-side,rgba(255,255,255,.8),rgba(255,255,255,0));animation:drift 30s ease-in-out infinite alternate}
+.blob.b2{background:radial-gradient(closest-side,rgba(169,198,222,.45),rgba(169,198,222,0));animation-duration:38s;animation-direction:alternate-reverse}
+@keyframes drift{to{transform:translate(8vw,6vh) scale(1.15)}}
+.fl{position:absolute;width:var(--z);height:var(--z);color:#A2BBD2;opacity:.45;will-change:transform;animation:wander 22s ease-in-out infinite alternate;animation-delay:var(--d)}
+@keyframes wander{from{transform:translate(0,0) rotate(-14deg)}to{transform:translate(40px,-30px) rotate(14deg)}}
+
+/* escenario */
+#view{position:fixed;inset:0;cursor:pointer;touch-action:none}
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:0 0}
+#sv{position:absolute;inset:0;overflow:visible}
+#cv{position:absolute;left:0;top:0;width:1600px;height:900px;pointer-events:none}
+.ln{opacity:0;transition:opacity .6s}
+.ln.vis{opacity:1;transition-delay:.3s}
+.draw{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.4s var(--e),opacity .6s}
+.draw.vis{stroke-dashoffset:0;transition-delay:var(--ld,.4s)}
+.route{fill:none;stroke:var(--soft);stroke-width:5;stroke-linecap:round}
+.link{stroke:var(--acc);stroke-width:4;stroke-linecap:round}
+
+.el{position:absolute;left:0;top:0;opacity:0;translate:0 26px;pointer-events:none;visibility:hidden;
+ transition:opacity .45s,translate .6s var(--e),transform 1.3s var(--e),visibility 0s .6s}
+.el.vis{opacity:1;translate:0 0;visibility:visible;transition-delay:calc(var(--i)*140ms + 380ms),calc(var(--i)*140ms + 380ms),0s,0s}
+.el.out{translate:0 -20px;transition-delay:0s,0s,0s,.6s}
+
+h1{font-size:86px;line-height:1.04;text-align:center;letter-spacing:-.01em}
+h2{font-size:56px;line-height:1.06;white-space:nowrap}
+.huge{font-size:96px;white-space:normal;width:900px}
+.kick{text-align:center;font-size:20px;font-weight:800;color:var(--acc);letter-spacing:.08em;text-transform:uppercase;margin-bottom:26px}
+.lead{font-size:28px;color:var(--body);text-align:center;width:900px}
+#stage [data-s="5"] .lead{text-align:left}
+.agenda{display:flex;gap:12px}
+.agenda span{font-size:19px;font-weight:800;color:#fff;border-radius:999px;padding:8px 20px;white-space:nowrap}
+.a1{background:var(--p0)}.a2{background:var(--p1)}.a3{background:var(--p2)}.a4{background:var(--p4)}
+.ic{width:1em;height:1em;flex:none}
+.tagline{font-size:20px;font-weight:800;color:var(--acc);white-space:nowrap}
+.row{display:flex;align-items:center;gap:24px;width:780px}
+.ring{width:76px;height:76px;border-radius:50%;background:var(--card);color:var(--acc);display:grid;place-items:center;font-size:38px;flex:none;box-shadow:0 10px 26px -18px rgba(31,51,71,.5)}
+.big{font-weight:800;font-size:34px;line-height:1.15}
+.small{font-size:23px;color:var(--body)}
+.badge{font-size:17px;font-weight:800;color:#fff;background:var(--acc);border-radius:999px;padding:5px 14px;white-space:nowrap}
+.badge.warnb{background:var(--ink)}
+.node{display:flex;align-items:center;gap:14px;background:var(--card);border:2px solid var(--soft);border-radius:22px;padding:16px 20px;width:250px;box-shadow:0 16px 34px -24px rgba(31,51,71,.55)}
+.node .ic{font-size:34px;color:var(--acc)}
+.nt{font-size:22px;font-weight:800;line-height:1.15}
+.ns{font-size:16px;color:var(--body)}
+.node.key{background:var(--sky);border-color:var(--pastel)}
+.node.end{background:var(--ink);border-color:var(--ink);color:#fff}
+.node.end .ic,.node.end .ns{color:#DCE7F1}
+.cap,.foot{font-size:22px;color:var(--body);white-space:nowrap}
+.foot{font-size:18px;color:var(--acc)}
+.pill{display:flex;align-items:center;gap:12px;font-size:22px;font-weight:700;white-space:nowrap}
+.pill .ic{font-size:30px;color:var(--acc)}
+.lv{width:300px;font-size:22px;font-weight:700;color:var(--acc);background:var(--card);border-radius:14px;padding:12px 22px;box-shadow:0 8px 22px -18px rgba(31,51,71,.5)}
+.mkl{font-size:18px;font-weight:800;color:var(--acc);background:var(--sky);border-radius:999px;padding:6px 16px;white-space:nowrap}
+.grp{display:flex;align-items:center;gap:10px;font-size:26px;font-weight:800;white-space:nowrap}
+.grp .ic{font-size:30px;color:var(--acc)}
+.ds{text-align:center;width:240px}
+.n{font-size:76px;line-height:1}
+.what{font-size:20px;font-weight:800}
+.src{font-size:17px;color:var(--acc)}
+.stp{display:flex;align-items:center;gap:14px;width:290px}
+.dot{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--card);color:var(--acc);font-family:'EB Garamond';font-size:26px;flex:none}
+.dot.last{background:var(--ink);color:#fff}
+.st{font-size:24px;font-weight:800}
+.ss{font-size:17px;color:var(--body)}
+.tl{font-size:23px;font-weight:800;white-space:nowrap}
+.tg{font-size:18px;font-weight:800;color:var(--acc)}
+.warn{display:flex;align-items:center;gap:12px;font-size:21px;font-weight:700;color:var(--body);white-space:nowrap}
+.warn .ic{font-size:28px;color:var(--acc)}
+.axl{font-size:20px;font-weight:700;color:var(--body);white-space:nowrap}
+.zone{font-size:17px;font-weight:800;color:var(--acc);text-transform:uppercase;letter-spacing:.06em}
+.who{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:800;white-space:nowrap}
+.who span{width:16px;height:16px;border-radius:50%}
+.hu{border:3px solid var(--acc);background:var(--card)}.ai{background:var(--acc)}
+.fig{width:240px}
+.fb{font-size:60px;line-height:1;white-space:nowrap}
+.fc{font-size:20px;font-weight:800;line-height:1.25}
+.fs{font-size:16px;color:var(--acc)}
+.rl{font-size:24px;white-space:nowrap}
+.rv{font-size:26px;font-weight:800;white-space:nowrap}
+.rv.hot{color:var(--acc)}
+.gl{font-size:16px;font-weight:800;color:var(--acc);text-transform:uppercase;letter-spacing:.06em}
+.mini{width:520px}.mini .fb{font-size:104px}.mini .fc{font-size:24px}
+.ct{font-size:20px;font-weight:800;white-space:nowrap}
+.vl{font-size:16px;color:var(--body);text-align:center;line-height:1.25;width:120px}
+.vl b{font-size:18px;color:var(--ink)}
+.vv{font-size:20px;font-weight:800}
+.eq{font-size:80px;color:var(--acc)}
+.rn{display:flex;align-items:center;gap:26px;width:620px}
+.rn .fb{width:170px;font-size:76px}
+.rn>div{flex:1}
+.track{height:14px;border-radius:999px;background:var(--card);margin-top:10px;overflow:hidden}
+.fill{height:100%;border-radius:999px;background:var(--acc);transform:scaleX(0);transform-origin:left;transition:transform 1.4s var(--e) 1s}
+.vis .fill{transform:scaleX(var(--w))}
+.box{width:420px;background:var(--card);border-radius:26px;padding:30px 34px 34px;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 44px -30px rgba(31,51,71,.5)}
+.tag{align-self:start;font-size:15px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#fff;border-radius:999px;padding:5px 14px}
+.tag.ok{background:var(--p0)}.tag.mid{background:var(--p2)}.tag.ask{background:var(--ink)}
+.bt{font-size:38px;line-height:1.1}
+.bs{font-size:22px;color:var(--body)}
+.next{display:flex;align-items:center;gap:14px;font-size:24px;font-weight:800;white-space:nowrap}
+.next .ic{font-size:30px;color:var(--acc)}
+.capi{width:300px;height:216px;display:block}
+.thx{font-size:130px}
+
+/* interfaz */
+#hud{position:fixed;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:clamp(12px,2vw,24px) clamp(14px,2.4vw,32px);pointer-events:none;z-index:2}
+#chip{display:flex;align-items:center;gap:12px;color:#fff;border-radius:999px;padding:10px 22px 10px 16px;font-weight:800;font-size:clamp(14px,1.5vw,22px);letter-spacing:.06em;text-transform:uppercase;background:var(--p1);box-shadow:0 12px 30px -14px rgba(31,51,71,.6);transition:background-color .6s,opacity .5s,transform .6s var(--e)}
+#chip .ic{font-size:1.25em}
+#chip.off{opacity:0;transform:translateY(-20px)}
+#chip span,#chip svg{transition:opacity .25s,transform .35s var(--e)}
+#chip.sw span,#chip.sw svg{opacity:0;transform:translateY(-10px)}
+#parts{position:relative;display:flex;gap:4px;background:rgba(255,255,255,.75);border-radius:999px;padding:5px;box-shadow:0 10px 30px -18px rgba(31,51,71,.5)}
+#parts p{position:relative;z-index:1;font-size:clamp(12px,1vw,15px);font-weight:700;color:var(--body);padding:7px 13px;border-radius:999px;transition:color .5s}
+#parts p.on{color:#fff}
+#pill{position:absolute;top:5px;bottom:5px;left:5px;width:0;border-radius:999px;background:var(--ink);transition:left .7s var(--e),width .7s var(--e)}
+#ctl{position:fixed;right:clamp(12px,2vw,24px);bottom:clamp(12px,2vw,22px);display:flex;gap:8px;align-items:center;z-index:2}
+#ctl button{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.85);color:var(--ink);display:grid;place-items:center;font-size:22px;cursor:pointer;box-shadow:0 8px 22px -14px rgba(31,51,71,.6)}
+#ctl button:hover{background:#fff}
+#ctl button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#ctl button[aria-pressed=true]{background:var(--ink);color:#fff}
+#count{font-size:14px;font-weight:800;color:var(--acc);padding:0 8px;font-variant-numeric:tabular-nums}
+#bar{position:fixed;left:0;bottom:0;height:4px;background:var(--acc);width:0;transition:width .9s var(--e);z-index:2}
+#hint{position:fixed;left:clamp(14px,2.4vw,32px);bottom:clamp(16px,2vw,26px);font-size:14px;color:var(--acc);font-weight:700;transition:opacity 1s;z-index:2}
+#notes{position:fixed;left:50%;bottom:80px;width:min(860px,calc(100% - 32px));transform:translate(-50%,20px);opacity:0;pointer-events:none;background:rgba(31,51,71,.95);color:#F3F7FB;border-radius:20px;padding:18px 24px;font-size:17px;line-height:1.55;transition:opacity .4s,transform .5s var(--e);max-height:40vh;overflow:auto;z-index:3}
+#notes.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#notes b{display:block;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--pastel);margin-bottom:6px}
+#notes p{display:none}#notes p.on{display:block}
+@media (max-width:760px){#parts p{font-size:0;width:12px;height:12px;padding:0;margin:6px}#parts{padding:4px}#hint{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01ms!important;transition-delay:0ms!important}}
+</style>
+</head>
+<body>
+<div id="bg">
+ <div class="blob" style="left:-10vw;top:-15vh;width:70vw;height:70vw"></div>
+ <div class="blob b2" style="right:-15vw;bottom:-25vh;width:65vw;height:65vw"></div>
+ <div id="dots"></div>
+ <svg class="fl" style="left:4%;top:12%;--d:0s;--z:44px" viewBox="0 0 60 60" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><g><path d="M8 52L46 14l8 8-38 38-11 3z M40 20l8 8" /></g></svg><svg class="fl" style="left:88%;top:9%;--d:-3s;--z:57px" viewBox="0 0 60 60" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><g><path d="M6 54h48L6 6z M16 44h14L16 30z" /></g></svg><svg class="fl" style="left:12%;top:78%;--d:-6s;--z:70px" viewBox="0 0 60 60" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><g><circle cx="30" cy="30" r="22"/></g></svg><svg class="fl" style="left:93%;top:70%;--d:-9s;--z:49px" viewBox="0 0 60 60" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><g><path d="M30 10v40M10 30h40"/></g></svg><svg class="fl" style="left:50%;top:92%;--d:-12s;--z:62px" viewBox="0 0 60 60" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><g><path d="M8 16c8-4 15-4 22 1 7-5 14-5 22-1v32c-8-4-15-4-22 1-7-5-14-5-22-1z M30 17v32"/></g></svg><svg class="fl" style="left:70%;top:18%;--d:-15s;--z:75px" viewBox="0 0 60 60" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><g><path d="M54 8L26 34M54 8L36 54l-10-20-20-8z"/></g></svg><svg class="fl" style="left:28%;top:30%;--d:-18s;--z:54px" viewBox="0 0 60 60" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><g><path d="M12 8h26l10 10v34H12z M38 8v10h10 M18 28h22M18 36h22M18 44h14"/></g></svg><svg class="fl" style="left:78%;top:88%;--d:-21s;--z:67px" viewBox="0 0 60 60" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><g><path d="M8 52L46 14l8 8-38 38-11 3z M40 20l8 8" /></g></svg>
+</div>
+<main id="view" aria-label="Presentación: usa las flechas para avanzar">
+ <div id="stage">
+  <svg id="sv" viewBox="0 0 1600 900" aria-hidden="true">
+   <defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#F3F7FB"/><path d="M0 0v8" stroke="#B5CADD" stroke-width="3"/></pattern></defs>
+   <g id="lines">
+    <path class="ln route draw" data-s="4" pathLength="1" id="r0" d="M170 470 L480 470 C650 470 650 300 820 300 C980 300 980 470 1140 470 L1430 470"/>
+    <path class="ln route draw" data-s="4" pathLength="1" id="r1" d="M170 470 L480 470 C650 470 650 470 820 470 C980 470 980 470 1140 470 L1430 470"/>
+    <path class="ln route draw" data-s="4" pathLength="1" id="r2" d="M170 470 L480 470 C650 470 650 640 820 640 C980 640 980 470 1140 470 L1430 470"/>
+    <path class="ln link draw" data-s="2-3" pathLength="1" d="M576 392 L600 404" style="--ld:1.4s"/>
+    <path class="ln" data-s="6" d="M160 340 V330 H650 V340 M860 340 V330 H1460 V340" fill="none" stroke="#9DB7CF" stroke-width="3" stroke-linecap="round"/>
+    <rect class="ln" data-s="8" x="830" y="285" width="440" height="355" rx="20" fill="#D9E6F2" opacity=".7"/>
+    <path class="ln draw" data-s="8" pathLength="1" d="M170 640 H1270" stroke="#9DB7CF" stroke-width="3" stroke-linecap="round"/>
+    <rect class="ln" data-s="9" x="90" y="414" width="1240" height="52" rx="26" fill="#D9E6F2"/>
+    <path class="ln draw" data-s="10" pathLength="1" d="M700 672 H1470" stroke="#9DB7CF" stroke-width="3" stroke-linecap="round"/>
+    <g id="links"></g>
+   </g>
+     </svg>
+  <canvas id="cv" aria-hidden="true"></canvas>
+<div class="el c" data-s="0" data-x="800" data-y="400" data-p='{}' style="--i:0"><p class="kick">PlagIA · Proyecto de skills para docentes</p><h1>Calificar con apoyo,<br><em>revisar con prudencia</em></h1></div>
+<div class="el c" data-s="0" data-x="800" data-y="600" data-p='{}' style="--i:1"><p class="lead">Cuatro skills de Claude para calificar entregas y revisar plagio y uso de IA.</p></div>
+<div class="el c" data-s="0" data-x="800" data-y="680" data-p='{}' style="--i:2"><div class="agenda"><span class="a1">Planteamiento</span><span class="a2">Desarrollo</span><span class="a3">Pruebas</span><span class="a4">Resultados</span></div></div>
+<div class="el " data-s="1-3" data-x="110" data-y="120" data-p='{}' style="--i:0"><h2>Revisar a mano <em>ya no alcanza</em></h2></div>
+<div class="el cx" data-s="1-3" data-x="330" data-y="800" data-p='{}' style="--i:1"><p class="tagline">Entregas del curso</p></div>
+<div class="el " data-s="1-3" data-x="740" data-y="290" data-p='{}' style="--i:1"><div class="row"><div class="ring"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div><p class="big">Calificar toma horas</p><p class="small">y el criterio cambia entre revisores</p></div></div></div>
+<div class="el " data-s="2-3" data-x="740" data-y="440" data-p='{}' style="--i:1"><div class="row"><div class="ring"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></div><div><p class="big">El plagio se disfraza</p><p class="small">nombres cambiados, código reordenado</p></div></div></div>
+<div class="el " data-s="3" data-x="740" data-y="590" data-p='{}' style="--i:1"><div class="row"><div class="ring"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5L21.5 20h-19z"/><path d="M12 10v4.5"/><path d="M12 17.4v.1"/></svg></div><div><p class="big">Los detectores de IA fallan</p><p class="small">y a veces acusan a quien escribió solo</p></div></div></div>
+<div class="el c" data-s="2-3" data-x="588" data-y="318" data-p='{}' style="--i:2"><p class="badge">¿copia?</p></div>
+<div class="el c" data-s="3" data-x="560" data-y="545" data-p='{}' style="--i:2"><p class="badge warnb">¿IA? No: lo escribió solo</p></div>
+<div class="el " data-s="4" data-x="110" data-y="120" data-p='{}' style="--i:0"><h2>Cuatro skills, <em>un asistente del docente</em></h2></div>
+<div class="el c" data-s="4" data-x="170" data-y="470" data-p='{}' style="--i:1"><div class="node "><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5.5c3-1.2 6-1.2 9 .8 3-2 6-2 9-.8V19c-3-1.2-6-1.2-9 .8-3-2-6-2-9-.8z"/><path d="M12 6.3v13.5"/></svg><div><p class="nt">Entregas</p><p class="ns">del curso</p></div></div></div>
+<div class="el c" data-s="4" data-x="480" data-y="470" data-p='{}' style="--i:2"><div class="node key"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg><div><p class="nt">Preparación</p><p class="ns">separa el aporte propio</p></div></div></div>
+<div class="el c" data-s="4" data-x="820" data-y="300" data-p='{}' style="--i:3"><div class="node "><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 9L12 4.5 21.5 9 12 13.5z"/><path d="M6.5 11v4.5c3 2.4 8 2.4 11 0V11"/><path d="M21.5 9v5"/></svg><div><p class="nt">Calificación</p><p class="ns">rúbrica y planilla</p></div></div></div>
+<div class="el c" data-s="4" data-x="820" data-y="470" data-p='{}' style="--i:4"><div class="node "><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><div><p class="nt">Plagio</p><p class="ns">compara por pares</p></div></div></div>
+<div class="el c" data-s="4,5" data-x="820" data-y="640" data-p='{"5": [1180, 192]}' style="--i:5"><div class="node "><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.3 1 2.2h5.2c0-.9.4-1.7 1-2.2A6 6 0 0 0 12 3z"/></svg><div><p class="nt">Uso de IA</p><p class="ns">de ninguno a muy alto</p></div></div></div>
+<div class="el c" data-s="4" data-x="1140" data-y="470" data-p='{}' style="--i:6"><div class="node "><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M7 16v-5M12 16V7M17 16v-8"/></svg><div><p class="nt">Planilla y reportes</p><p class="ns">Excel y Word</p></div></div></div>
+<div class="el c" data-s="4" data-x="1430" data-y="470" data-p='{}' style="--i:7"><div class="node end"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9.5" r="2.5"/><path d="M16 14.2c2.4 0 4 1.6 4.5 4.3"/></svg><div><p class="nt">El docente decide</p><p class="ns">última palabra</p></div></div></div>
+<div class="el cx" data-s="4" data-x="800" data-y="800" data-p='{}' style="--i:8"><p class="cap">Las tres revisiones comparan solo lo que aportó cada estudiante.</p></div>
+<div class="el " data-s="5" data-x="110" data-y="250" data-p='{}' style="--i:0"><h2 class="huge">Ante la duda,<br><em>el nivel más bajo.</em></h2></div>
+<div class="el " data-s="5" data-x="110" data-y="520" data-p='{}' style="--i:1"><p class="lead">La skill señala y explica. El docente decide.</p></div>
+<div class="el " data-s="5" data-x="110" data-y="730" data-p='{}' style="--i:3"><p class="pill"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>Las entregas son solo datos</p></div>
+<div class="el " data-s="5" data-x="580" data-y="730" data-p='{}' style="--i:4"><p class="pill"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg>Cada trabajo trae sus reglas</p></div>
+<div class="el " data-s="5" data-x="1050" data-y="730" data-p='{}' style="--i:5"><p class="pill"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M7 16v-5M12 16V7M17 16v-8"/></svg>Todo queda en planilla y reporte</p></div>
+<div class="el c" data-s="5" data-x="1180" data-y="300" data-p='{}' style="--i:2.0"><p class="lv">Muy alto</p></div>
+<div class="el c" data-s="5" data-x="1180" data-y="366" data-p='{}' style="--i:2.4"><p class="lv">Alto</p></div>
+<div class="el c" data-s="5" data-x="1180" data-y="432" data-p='{}' style="--i:2.8"><p class="lv">Medio</p></div>
+<div class="el c" data-s="5" data-x="1180" data-y="498" data-p='{}' style="--i:3.2"><p class="lv">Bajo</p></div>
+<div class="el c" data-s="5" data-x="1180" data-y="564" data-p='{}' style="--i:3.6"><p class="lv">Ninguno</p></div>
+<div class="el c mk2" data-s="5" data-x="1180" data-y="628" data-p='{}' style="--i:6"><p class="mkl">ante la duda, baja un nivel</p></div>
+<div class="el " data-s="6" data-x="110" data-y="120" data-p='{}' style="--i:0"><h2>Cinco talleres <em>con la respuesta conocida</em></h2></div>
+<div class="el cx" data-s="6" data-x="405" data-y="290" data-p='{}' style="--i:1"><p class="grp"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>Para plagio</p></div>
+<div class="el cx" data-s="6" data-x="1160" data-y="290" data-p='{}' style="--i:1"><p class="grp"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.3 1 2.2h5.2c0-.9.4-1.7 1-2.2A6 6 0 0 0 12 3z"/></svg>Para uso de IA</p></div>
+<div class="el cx" data-s="6" data-x="250" data-y="600" data-p='{}' style="--i:2"><div class="ds"><p class="n" data-n="100">100</p><p class="what">programas en Java</p><p class="src">T01 · IR-Plag</p></div></div>
+<div class="el cx" data-s="6" data-x="560" data-y="600" data-p='{}' style="--i:3"><div class="ds"><p class="n" data-n="191">191</p><p class="what">programas en Java</p><p class="src">T02 · ConPlag</p></div></div>
+<div class="el cx" data-s="6" data-x="1010" data-y="600" data-p='{}' style="--i:4"><div class="ds"><p class="n" data-n="148">148</p><p class="what">ensayos con grados de IA</p><p class="src">T03 y T04 · GEDE</p></div></div>
+<div class="el cx" data-s="6" data-x="1380" data-y="600" data-p='{}' style="--i:5"><div class="ds"><p class="n" data-n="126">126</p><p class="what">ensayos alterados</p><p class="src">T05 · AIG-ASAP</p></div></div>
+<div class="el cx" data-s="6" data-x="800" data-y="820" data-p='{}' style="--i:6"><p class="foot">Colecciones públicas de investigación, en inglés. Claude no veía la respuesta.</p></div>
+<div class="el " data-s="7" data-x="110" data-y="120" data-p='{}' style="--i:0"><h2>Cuatro pasos, <em>30 corridas</em></h2></div>
+<div class="el cx" data-s="7" data-x="300" data-y="265" data-p='{}' style="--i:1.0"><div class="stp"><p class="dot">1</p><div><p class="st">Calibrar</p><p class="ss">material común</p></div></div></div>
+<div class="el cx" data-s="7" data-x="640" data-y="265" data-p='{}' style="--i:1.6"><div class="stp"><p class="dot">2</p><div><p class="st">Piloto</p><p class="ss">prueba manual</p></div></div></div>
+<div class="el cx" data-s="7" data-x="980" data-y="265" data-p='{}' style="--i:2.2"><div class="stp"><p class="dot">3</p><div><p class="st">Ajustar</p><p class="ss">rearmar un taller</p></div></div></div>
+<div class="el cx" data-s="7" data-x="1320" data-y="265" data-p='{}' style="--i:2.8"><div class="stp"><p class="dot last">4</p><div><p class="st">30 corridas</p><p class="ss">2 equipos · 5 talleres · 3 rondas</p></div></div></div>
+<div class="el cy" data-s="7" data-x="175" data-y="480" data-p='{}' style="--i:3"><p class="tl">Equipo A</p></div>
+<div class="el cy" data-s="7" data-x="175" data-y="580" data-p='{}' style="--i:3"><p class="tl">Equipo B</p></div>
+<div class="el c" data-s="7" data-x="420" data-y="415" data-p='{}' style="--i:3"><p class="tg">T01</p></div>
+<div class="el c" data-s="7" data-x="650" data-y="415" data-p='{}' style="--i:3"><p class="tg">T02</p></div>
+<div class="el c" data-s="7" data-x="880" data-y="415" data-p='{}' style="--i:3"><p class="tg">T03</p></div>
+<div class="el c" data-s="7" data-x="1110" data-y="415" data-p='{}' style="--i:3"><p class="tg">T04</p></div>
+<div class="el c" data-s="7" data-x="1340" data-y="415" data-p='{}' style="--i:3"><p class="tg">T05</p></div>
+<div class="el cx" data-s="7" data-x="800" data-y="690" data-p='{}' style="--i:5"><p class="warn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5L21.5 20h-19z"/><path d="M12 10v4.5"/><path d="M12 17.4v.1"/></svg>El T01 del equipo B se dañó y se excluyó: en T01 vale solo el equipo A.</p></div>
+<div class="el " data-s="8" data-x="110" data-y="120" data-p='{}' style="--i:0"><h2>Nadie acusado <em>por error</em></h2></div>
+<div class="el cx" data-s="8" data-x="280" data-y="668" data-p='{}' style="--i:1"><p class="axl">Ninguno</p></div>
+<div class="el cx" data-s="8" data-x="500" data-y="668" data-p='{}' style="--i:1"><p class="axl">Bajo</p></div>
+<div class="el cx" data-s="8" data-x="720" data-y="668" data-p='{}' style="--i:1"><p class="axl">Medio</p></div>
+<div class="el cx" data-s="8" data-x="940" data-y="668" data-p='{}' style="--i:1"><p class="axl">Alto</p></div>
+<div class="el cx" data-s="8" data-x="1160" data-y="668" data-p='{}' style="--i:1"><p class="axl">Muy alto</p></div>
+<div class="el cx" data-s="8" data-x="1050" data-y="300" data-p='{}' style="--i:2"><p class="zone">Nivel alto</p></div>
+<div class="el cx" data-s="8" data-x="390" data-y="470" data-p='{}' style="--i:3"><p class="who"><span class="hu"></span>Textos de personas</p></div>
+<div class="el cx" data-s="8" data-x="940" data-y="330" data-p='{}' style="--i:4"><p class="who"><span class="ai"></span>Textos con IA</p></div>
+<div class="el " data-s="8" data-x="1340" data-y="230" data-p='{}' style="--i:5"><div class="fig"><p class="fb">0</p><p class="fc">personas en nivel alto</p><p class="fs">en 564 revisiones</p></div></div>
+<div class="el " data-s="8" data-x="1340" data-y="415" data-p='{}' style="--i:6"><div class="fig"><p class="fb">94–96 %</p><p class="fc">de la IA encontrada</p><p class="fs">colección GEDE</p></div></div>
+<div class="el " data-s="8" data-x="1340" data-y="600" data-p='{}' style="--i:7"><div class="fig"><p class="fb">100 %</p><p class="fc">de la IA con palabras cambiadas</p><p class="fs">colección AIG-ASAP</p></div></div>
+<div class="el " data-s="9" data-x="110" data-y="120" data-p='{}' style="--i:0"><h2>Duda cuando la IA <em>reescribe el texto propio</em></h2></div>
+<div class="el cy" data-s="9" data-x="110" data-y="255" data-p='{}' style="--i:1.0"><p class="rl">Escrito por una persona</p></div>
+<div class="el cy" data-s="9" data-x="1180" data-y="255" data-p='{}' style="--i:2.0"><p class="rv">0,2 %</p></div>
+<div class="el cy" data-s="9" data-x="110" data-y="305" data-p='{}' style="--i:1.5"><p class="rl">Persona + la IA solo corrige</p></div>
+<div class="el cy" data-s="9" data-x="1180" data-y="305" data-p='{}' style="--i:2.5"><p class="rv">5,6 %</p></div>
+<div class="el cy" data-s="9" data-x="110" data-y="440" data-p='{}' style="--i:2.0"><p class="rl">Persona + la IA reescribe todo</p></div>
+<div class="el cy" data-s="9" data-x="1180" data-y="440" data-p='{}' style="--i:3.0"><p class="rv hot">61–72 %</p></div>
+<div class="el cy" data-s="9" data-x="110" data-y="575" data-p='{}' style="--i:2.5"><p class="rl">Escrito entero por IA</p></div>
+<div class="el cy" data-s="9" data-x="1180" data-y="575" data-p='{}' style="--i:3.5"><p class="rv">100 %</p></div>
+<div class="el cy" data-s="9" data-x="110" data-y="625" data-p='{}' style="--i:3.0"><p class="rl">IA “humanizada”</p></div>
+<div class="el cy" data-s="9" data-x="1180" data-y="625" data-p='{}' style="--i:4.0"><p class="rv">78–83 %</p></div>
+<div class="el cy" data-s="9" data-x="110" data-y="675" data-p='{}' style="--i:3.5"><p class="rl">IA parafraseada para evadir</p></div>
+<div class="el cy" data-s="9" data-x="1180" data-y="675" data-p='{}' style="--i:4.5"><p class="rv">69–88 %</p></div>
+<div class="el cy" data-s="9" data-x="110" data-y="220" data-p='{}' style="--i:1"><p class="gl">No debe señalarse</p></div>
+<div class="el cy" data-s="9" data-x="110" data-y="400" data-p='{}' style="--i:2"><p class="gl">Por definir</p></div>
+<div class="el cy" data-s="9" data-x="110" data-y="540" data-p='{}' style="--i:3"><p class="gl">Debe señalarse</p></div>
+<div class="el " data-s="9" data-x="110" data-y="780" data-p='{}' style="--i:6"><p class="foot">Cada punto es un 5 % de los textos de ese tipo; en oscuro, los señalados (nivel medio o más). Rango entre los dos equipos.</p></div>
+<div class="el " data-s="10" data-x="110" data-y="120" data-p='{}' style="--i:0"><h2>Acierta al acusar, <em>pero se le escapan casos</em></h2></div>
+<div class="el " data-s="10" data-x="110" data-y="290" data-p='{}' style="--i:1"><div class="mini"><p class="fb">96–100 %</p><p class="fc">de acierto al decir “plagio fuerte”</p></div></div>
+<div class="el " data-s="10" data-x="110" data-y="500" data-p='{}' style="--i:2"><div class="mini"><p class="fb">40–46 %</p><p class="fc">de los plagios encontrados</p></div></div>
+<div class="el cx" data-s="10" data-x="1085" data-y="190" data-p='{}' style="--i:2"><p class="ct">Pares copiados encontrados según el nivel de disfraz (T01)</p></div>
+<div class="el cx" data-s="10" data-x="760" data-y="690" data-p='{}' style="--i:3"><p class="vl"><b>1</b><br>Comentarios</p></div>
+<div class="el c" data-s="10" data-x="760" data-y="252" data-p='{}' style="--i:4.0"><p class="vv">75 %</p></div>
+<div class="el cx" data-s="10" data-x="890" data-y="690" data-p='{}' style="--i:3"><p class="vl"><b>2</b><br>Nombres</p></div>
+<div class="el c" data-s="10" data-x="890" data-y="252" data-p='{}' style="--i:4.3"><p class="vv">25 %</p></div>
+<div class="el cx" data-s="10" data-x="1020" data-y="690" data-p='{}' style="--i:3"><p class="vl"><b>3</b><br>Ubicación</p></div>
+<div class="el c" data-s="10" data-x="1020" data-y="252" data-p='{}' style="--i:4.6"><p class="vv">50 %</p></div>
+<div class="el cx" data-s="10" data-x="1150" data-y="690" data-p='{}' style="--i:3"><p class="vl"><b>4</b><br>Funciones</p></div>
+<div class="el c" data-s="10" data-x="1150" data-y="252" data-p='{}' style="--i:4.9"><p class="vv">22 %</p></div>
+<div class="el cx" data-s="10" data-x="1280" data-y="690" data-p='{}' style="--i:3"><p class="vl"><b>5</b><br>Sentencias</p></div>
+<div class="el c" data-s="10" data-x="1280" data-y="252" data-p='{}' style="--i:5.2"><p class="vv">22 %</p></div>
+<div class="el cx" data-s="10" data-x="1410" data-y="690" data-p='{}' style="--i:3"><p class="vl"><b>6</b><br>Lógica</p></div>
+<div class="el c" data-s="10" data-x="1410" data-y="252" data-p='{}' style="--i:5.5"><p class="vv">33 %</p></div>
+<div class="el " data-s="10" data-x="110" data-y="800" data-p='{}' style="--i:6"><p class="foot">Promedio de las 3 corridas del equipo A, fuerte o posible. En oscuro, los pares encontrados.</p></div>
+<div class="el " data-s="11" data-x="110" data-y="120" data-p='{}' style="--i:0"><h2>Dos equipos, <em>el mismo veredicto</em></h2></div>
+<div class="el cx" data-s="11" data-x="330" data-y="650" data-p='{}' style="--i:1"><p class="tl">Equipo A</p></div>
+<div class="el cx" data-s="11" data-x="660" data-y="650" data-p='{}' style="--i:1"><p class="tl">Equipo B</p></div>
+<div class="el c" data-s="11" data-x="495" data-y="470" data-p='{}' style="--i:2"><p class="eq">=</p></div>
+<div class="el cy" data-s="11" data-x="880" data-y="300" data-p='{}' style="--i:3"><div class="rn"><p class="fb" data-n="93">93 %</p><div><p class="fc">misma decisión sobre uso de IA</p><div class="track"><div class="fill" style="--w:0.93"></div></div></div></div></div>
+<div class="el cy" data-s="11" data-x="880" data-y="450" data-p='{}' style="--i:4"><div class="rn"><p class="fb" data-n="95">95 %</p><div><p class="fc">misma decisión sobre plagio</p><div class="track"><div class="fill" style="--w:0.95"></div></div></div></div></div>
+<div class="el cy" data-s="11" data-x="880" data-y="600" data-p='{}' style="--i:5"><div class="rn"><p class="fb" data-n="98">98 %</p><div><p class="fc">de textos a un nivel de IA o menos</p><div class="track"><div class="fill" style="--w:0.98"></div></div></div></div></div>
+<div class="el " data-s="11" data-x="110" data-y="800" data-p='{}' style="--i:6"><p class="foot">Cada equipo en su propio computador y con su propio Claude. Plagio: solo T02.</p></div>
+<div class="el " data-s="12" data-x="110" data-y="120" data-p='{}' style="--i:0"><h2>Apoyo para el docente, <em>no juez automático</em></h2></div>
+<div class="el c" data-s="12" data-x="330" data-y="470" data-p='{}' style="--i:1"><div class="box"><p class="tag ok">Lista</p><p class="bt">Uso de IA</p><p class="bs">Prudente y sensible</p></div></div>
+<div class="el c" data-s="12" data-x="800" data-y="470" data-p='{}' style="--i:2"><div class="box"><p class="tag mid">Por mejorar</p><p class="bt">Plagio</p><p class="bs">Encontrar más copias disfrazadas</p></div></div>
+<div class="el c" data-s="12" data-x="1270" data-y="470" data-p='{}' style="--i:3"><div class="box"><p class="tag ask">Por decidir</p><p class="bt">Reescritura con IA</p><p class="bs">¿Permitida o zona gris?</p></div></div>
+<div class="el cx" data-s="12" data-x="800" data-y="780" data-p='{}' style="--i:5"><p class="next"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3L10 14"/><path d="M21 3l-6.5 18-3.5-7-7-3.5z"/></svg>Siguiente: modo reforzado de plagio, y trabajos en español y de otras materias.</p></div>
+<div class="el c" data-s="13" data-x="800" data-y="380" data-p='{}' style="--i:0"><svg class="capi" viewBox="0 0 360 260" role="img" aria-label="Ilustración de un birrete sobre un libro cerrado">
+<rect x="70" y="170" width="220" height="44" rx="10" fill="#FBFCFE" stroke="#7F9DB8" stroke-width="4"/>
+<path d="M90 184 L270 184" stroke="#C7D8E8" stroke-width="5" stroke-linecap="round"/>
+<path d="M90 200 L270 200" stroke="#C7D8E8" stroke-width="5" stroke-linecap="round"/>
+<path d="M60 90 L180 40 L300 90 L180 140 Z" fill="#46688A"/>
+<path d="M115 112 L115 150 Q180 180 245 150 L245 112" fill="#A9C6DE" stroke="#46688A" stroke-width="5" stroke-linejoin="round"/>
+<path d="M300 90 L300 140" stroke="#46688A" stroke-width="5" stroke-linecap="round"/>
+<circle cx="300" cy="146" r="8" fill="#46688A"/>
+</svg></div>
+<div class="el c" data-s="13" data-x="800" data-y="540" data-p='{}' style="--i:1"><h1 class="thx">Gracias</h1></div>
+ </div>
+</main>
+<header id="hud">
+ <div id="chip" class="off"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg><span>Planteamiento</span></div>
+ <nav id="parts" aria-label="Partes"><i id="pill"></i><p>Planteamiento</p><p>Desarrollo</p><p>Pruebas</p><p>Resultados</p><p>Cierre</p></nav>
+</header>
+<p id="hint">← → o clic para avanzar · N notas</p>
+<div id="notes" role="note"><b>Notas del orador</b><p data-k="0">Buenas. En siete minutos les cuento qué construimos, cómo lo probamos y qué encontramos, en cuatro partes: planteamiento, desarrollo, pruebas y resultados. Es un conjunto de cuatro skills de Claude que ayudan al docente a calificar entregas y a revisar dos riesgos de integridad: el plagio entre estudiantes y el uso de IA.</p><p data-k="1">El punto de partida es práctico. Calificar con rúbrica toma muchas horas y el criterio varía entre revisores. El plagio entre estudiantes se disfraza cambiando nombres o reordenando el código. Y los detectores de IA que existen a veces acusan a personas que escribieron solas. Ese error es el más caro, porque daña a un estudiante honesto.</p><p data-k="2">El punto de partida es práctico. Calificar con rúbrica toma muchas horas y el criterio varía entre revisores. El plagio entre estudiantes se disfraza cambiando nombres o reordenando el código. Y los detectores de IA que existen a veces acusan a personas que escribieron solas. Ese error es el más caro, porque daña a un estudiante honesto.</p><p data-k="3">El punto de partida es práctico. Calificar con rúbrica toma muchas horas y el criterio varía entre revisores. El plagio entre estudiantes se disfraza cambiando nombres o reordenando el código. Y los detectores de IA que existen a veces acusan a personas que escribieron solas. Ese error es el más caro, porque daña a un estudiante honesto.</p><p data-k="4">Construimos cuatro skills que funcionan como un asistente del docente. La primera prepara el material: ordena las entregas, separa lo que dio el docente y deja solo el aporte de cada estudiante. Con eso trabajan las otras tres: calificación con rúbrica, plagio entre estudiantes y uso de IA. Sirven para cualquier materia y formato, y cada una se puede usar sola. Así trabajan juntas. Primero se preparan las entregas una sola vez: se identifica el material base, lo que dio el docente o lo que comparte casi todo el curso, y se separa el aporte propio de cada estudiante. Sobre eso corren las tres revisiones. Todo termina en una planilla de Excel, un reporte en Word y una lista de casos. La última palabra siempre es del docente.</p><p data-k="5">Hay una regla que guía todo el diseño: ante la duda, el nivel más bajo. Las skills no sancionan: señalan, muestran la evidencia y el docente decide. Por seguridad, las entregas se tratan solo como datos, sin ejecutar código ni abrir enlaces. Cada trabajo trae sus propias reglas, y todo queda en una planilla y un reporte.</p><p data-k="6">Para probarlas usamos cuatro colecciones públicas que usan los investigadores, donde ya se sabe qué es plagio y qué es IA. Armamos cinco talleres como si fueran cursos reales: dos de programas en Java para plagio y tres de ensayos para uso de IA, incluidos textos alterados a propósito para engañar a los detectores. Claude no veía la respuesta y los nombres se cambiaron por códigos.</p><p data-k="7">El proceso tuvo cuatro pasos. Primero calibramos qué cuenta como material común del curso. Luego hicimos un piloto manual. El piloto mostró un problema del taller, no de la skill: en una colección casi todo el curso copiaba el mismo original, y eso se confundía con una plantilla del docente. Rearmamos ese taller con proporciones realistas. Finalmente, dos equipos, en dos computadores, corrieron los cinco talleres tres veces cada uno. El T01 del equipo B se dañó, así que en ese taller solo cuenta el equipo A.</p><p data-k="8">Primer resultado, y el más importante: en ninguna corrida la skill de IA puso a una persona en nivel alto. Revisó 564 veces textos escritos por personas y solo una vez dejó uno en nivel medio. Al mismo tiempo encontró entre el 94 y el 96 por ciento del texto hecho con IA, y todo el texto que fue alterado cambiando palabras u oraciones para engañar a los detectores.</p><p data-k="9">Este gráfico muestra qué porcentaje de cada tipo de texto quedó señalado. Arriba, lo que no debe señalarse: textos de personas y textos donde la IA solo corrigió, casi nunca señalados. Abajo, el texto de IA, señalado entre el 69 y el 100 por ciento, aun cuando se disfrazó. El punto débil está en el medio: cuando la IA reescribe todo el texto del estudiante, la skill lo señala en 6 o 7 de cada 10 casos. Falta decidir si eso es ayuda permitida o zona gris.</p><p data-k="10">En plagio el patrón es otro. Cuando la skill dice plagio fuerte, acierta casi siempre: entre el 96 y el 100 por ciento. Pero encuentra menos de la mitad de los casos: el 40 por ciento en un taller y el 46 en el otro. El gráfico explica por qué: si la copia solo cambia comentarios, la encuentra en tres de cada cuatro casos; cuando el estudiante cambia nombres, funciones o la lógica, la mayoría se escapa. El único error grave fue un par de estudiantes con el mismo error raro, que probablemente está mal etiquetado en la colección.</p><p data-k="11">También queríamos saber si el resultado depende de quién lo corre. Dos equipos, en dos computadores y con su propia cuenta de Claude, llegaron a la misma decisión en el 93 por ciento de los textos de IA y en el 95 por ciento de los pares de plagio. Lo que más varía es el nivel exacto, por ejemplo medio en un caso y alto en otro, pero casi siempre a un nivel de distancia.</p><p data-k="12">En resumen: las skills ya sirven como apoyo para que el docente decida qué revisar primero, pero no como juez automático. La de IA está casi lista: es prudente y sensible. La de plagio acierta cuando acusa, pero tiene que encontrar más casos; el siguiente paso es medir el modo reforzado. Queda una decisión de criterio: si reescribir con IA el texto propio es ayuda permitida o zona gris. Y después, probar con trabajos en español y de otras materias.</p><p data-k="13">Gracias. Quedo atento a preguntas y comentarios. El informe completo y los análisis están en la carpeta del proyecto.</p></div>
+<div id="ctl">
+ <span id="count">1 / 14</span>
+ <button id="prev" type="button" aria-label="Anterior">‹</button>
+ <button id="next" type="button" aria-label="Siguiente">›</button>
+ <button id="nts" type="button" aria-label="Notas del orador" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v12H9l-4 4z"/><path d="M9 9h6M9 12h4"/></svg></button>
+ <button id="fs" type="button" aria-label="Pantalla completa"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+</div>
+<div id="bar"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s),NS='http://www.w3.org/2000/svg';
+const N=120,ACC='#46688A',INK='#1F3347',MID='#86A3BE',PALE='#C7D8E8',PAST='#A9C6DE';
+const STEPS=[
+ ['inicio',-1,'',''],['problema',0,'Planteamiento','bulb'],['plagio-disfrazado',0,'Planteamiento','bulb'],['detectores',0,'Planteamiento','bulb'],
+ ['skills',1,'Desarrollo','tool'],['principios',1,'Desarrollo','tool'],
+ ['talleres',2,'Pruebas','flask'],['corridas',2,'Pruebas','flask'],
+ ['ia',3,'Uso de IA','bulb'],['tipos-de-ia',3,'Uso de IA','bulb'],['plagio',3,'Plagio','search'],['repetibilidad',3,'Repetibilidad','users'],
+ ['conclusiones',4,'Conclusiones','star'],['gracias',4,'','']];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let seed=20261211;const rnd=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const R=[...Array(N)].map(()=>[rnd(),rnd(),rnd(),rnd()]);
+
+// partículas: un solo lienzo, estado en arreglos, un único ciclo que se detiene cuando nada se mueve
+const cv=$('#cv'),ctx=cv.getContext('2d',{alpha:true});
+const KINDS=['paper','dot','ring','sq','sqx'],KI=Object.fromEntries(KINDS.map((k,i)=>[k,i]));
+const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+const ACCr=hex(ACC);
+// curvas de aceleración iguales a las de CSS, en tabla
+function bez(x1,y1,x2,y2){const T=new Float32Array(257);const bx=t=>3*(1-t)*(1-t)*t*x1+3*(1-t)*t*t*x2+t*t*t,by=t=>3*(1-t)*(1-t)*t*y1+3*(1-t)*t*t*y2+t*t*t;
+ let t=0;for(let i=0;i<=256;i++){const x=i/256;while(t<1&&bx(t)<x)t+=1/2048;T[i]=by(t)}return p=>{if(p<=0)return 0;if(p>=1)return 1;const f=p*256,i=f|0;return T[i]+(T[i+1]-T[i])*(f-i)}}
+const EM=bez(.22,.8,.24,1),EC=bez(.25,.1,.25,1),EIO=bez(.42,0,.58,1);
+const DUR_T=reduce?0:1350,DUR_O=reduce?0:800,DUR_K=reduce?0:600,DUR_C=reduce?0:900;
+// estado: actual (c*), origen (f*), destino (t*)
+const F=n=>new Float32Array(n);
+const cx_=F(N),cy_=F(N),cs=F(N),cr=F(N),co=F(N),fx=F(N),fy=F(N),fs=F(N),fr=F(N),fo=F(N),tx=F(N),ty=F(N),ts=F(N),tr=F(N),to=F(N);
+const ccol=F(N*3),fcol=F(N*3),tcol=F(N*3),t0=new Float64Array(N),ct0=new Float64Array(N),kOld=new Int8Array(N),kNew=new Int8Array(N),kt0=new Float64Array(N),bph=F(N);
+for(let i=0;i<N;i++){bph[i]=R[i][3]*5;t0[i]=kt0[i]=ct0[i]=-1e9}
+let moving=false;
+function sample(now){ // calcula el estado actual de cada partícula; devuelve si algo sigue en transición
+ let busy=false;
+ for(let i=0;i<N;i++){
+  const dt=now-t0[i],pT=DUR_T?dt/DUR_T:1,pO=DUR_O?dt/DUR_O:1,pC=DUR_C?(now-ct0[i])/DUR_C:1;
+  if(pT<1||pO<1||pC<1)busy=true;
+  const e=EM(pT),eo=EC(pO),ec=EC(pC);
+  cx_[i]=fx[i]+(tx[i]-fx[i])*e;cy_[i]=fy[i]+(ty[i]-fy[i])*e;cs[i]=fs[i]+(ts[i]-fs[i])*e;cr[i]=fr[i]+(tr[i]-fr[i])*e;co[i]=fo[i]+(to[i]-fo[i])*eo;
+  for(let c=0;c<3;c++){const j=i*3+c;ccol[j]=fcol[j]+(tcol[j]-fcol[j])*ec}
+  if(DUR_K&&now-kt0[i]<DUR_K)busy=true;
+ }
+ return busy;
+}
+function set(L,stagger,instant){ // nuevo destino para cada partícula, desde donde esté ahora
+ const now=performance.now();sample(now);
+ for(let i=0;i<N;i++){const o=L[i],d=instant?-1e9:now+(stagger?(i%40)*12:0);
+  fx[i]=cx_[i];fy[i]=cy_[i];fs[i]=cs[i];fr[i]=cr[i];fo[i]=co[i];
+  tx[i]=o.x;ty[i]=o.y;ts[i]=o.s;tr[i]=o.r*Math.PI/180;to[i]=o.o;
+  const rgb=hex(o.c);for(let c=0;c<3;c++){fcol[i*3+c]=ccol[i*3+c];tcol[i*3+c]=rgb[c]}ct0[i]=instant?-1e9:now;
+  const k=KI[o.k];
+  if(k!==kNew[i]){const vis=now-kt0[i]>=DUR_K;kOld[i]=vis?kNew[i]:kOld[i];kNew[i]=k;kt0[i]=instant?-1e9:now}
+  t0[i]=d;
+ }
+ kick();
+}
+function setLive(i,x,y,s,o,rgb){ // movimiento continuo: sin transición
+ fx[i]=tx[i]=cx_[i]=x;fy[i]=ty[i]=cy_[i]=y;fs[i]=ts[i]=cs[i]=s;fo[i]=to[i]=co[i]=o;fr[i]=tr[i]=cr[i]=0;t0[i]=-1e9;
+ for(let c=0;c<3;c++){const j=i*3+c;fcol[j]=tcol[j]=ccol[j]=rgb[c]}
+}
+// figuras dibujadas una vez en lienzos pequeños
+let SC=1,DPR=1,spr={};
+function sprite(w,h,draw){const q=Math.max(1,SC*DPR*1.6),c=document.createElement('canvas');c.width=Math.ceil(w*q);c.height=Math.ceil(h*q);const g=c.getContext('2d');g.scale(q,q);draw(g);return c}
+function makeSprites(){
+ spr.paper=sprite(36,44,g=>{g.translate(18,22);g.beginPath();g.roundRect(-16,-20,32,40,4);g.fillStyle='#FFFFFF';g.fill();g.lineWidth=2;g.strokeStyle='#9DB7CF';g.stroke();
+  g.beginPath();g.moveTo(-9,-9);g.lineTo(9,-9);g.moveTo(-9,-2);g.lineTo(9,-2);g.moveTo(-9,5);g.lineTo(3,5);g.lineWidth=2.4;g.lineCap='round';g.strokeStyle='#C7D8E8';g.stroke()});
+ spr.sqx=sprite(22,22,g=>{g.translate(11,11);g.beginPath();g.roundRect(-10,-10,20,20,4);g.save();g.clip();g.fillStyle='#F3F7FB';g.fillRect(-10,-10,20,20);g.strokeStyle='#B5CADD';g.lineWidth=3;
+  for(let k=-30;k<30;k+=8){g.beginPath();g.moveTo(k,-12);g.lineTo(k+24,12);g.stroke()}g.restore();g.beginPath();g.roundRect(-10,-10,20,20,4);g.setLineDash([3,3]);g.lineWidth=1.6;g.strokeStyle='#9DB7CF';g.stroke()});
+ spr.ring=sprite(26,26,g=>{g.translate(13,13);g.beginPath();g.arc(0,0,10,0,Math.PI*2);g.fillStyle='#FFFFFF';g.fill();g.lineWidth=3;g.strokeStyle=ACC;g.stroke()});
+}
+const TAU=Math.PI*2;
+function shape(k,i,a,dy){
+ if(a<=.003)return;ctx.globalAlpha=a;
+ if(k===0)ctx.drawImage(spr.paper,-18,-22+dy,36,44);
+ else if(k===2)ctx.drawImage(spr.ring,-13,-13+dy,26,26);
+ else if(k===4)ctx.drawImage(spr.sqx,-11,-11+dy,22,22);
+ else{const j=i*3;ctx.fillStyle=`rgb(${ccol[j]|0},${ccol[j+1]|0},${ccol[j+2]|0})`;ctx.beginPath();
+  if(k===1)ctx.arc(0,dy,10,0,TAU);else ctx.roundRect(-10,-10+dy,20,20,4);ctx.fill()}
+}
+function draw(now){
+ const base=SC*DPR;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);
+ const tb=now/1000;
+ for(let i=0;i<N;i++){
+  const o=co[i];if(o<=.003)continue;
+  const s=cs[i]*base,r=cr[i],c=Math.cos(r)*s,sn=Math.sin(r)*s;
+  ctx.setTransform(c,sn,-sn,c,cx_[i]*base,cy_[i]*base);
+  let dy=0;if(!reduce){let u=((tb+bph[i])%10)/5;u=u<1?u:2-u;dy=-3*EIO(u)}
+  const kp=DUR_K?Math.min(1,Math.max(0,(now-kt0[i])/DUR_K)):1,kn=kNew[i],ko=kOld[i];
+  if(kp<1&&ko!==kn)shape(ko,i,o*(1-EC(kp)),dy);
+  shape(kn,i,o*(kp<1&&ko!==kn?EC(kp):1),dy);
+ }
+ ctx.globalAlpha=1;
+}
+// ciclo único: cada cuadro si algo se mueve; en reposo solo la respiración (3 px en 5 s, menos de medio píxel cada 200 ms), así que basta redibujar 5 veces por segundo; nada si la pestaña está oculta
+let raf=0,idleT=0,liveFn=null,last=0;
+function frame(now){
+ raf=0;const dt=last?Math.min(.05,(now-last)/1000):0;last=now;
+ if(liveFn)liveFn(dt);
+ moving=sample(now)||!!liveFn;
+ draw(now);
+ if(document.hidden)return;
+ if(moving)raf=requestAnimationFrame(frame);
+ else if(!reduce){last=0;idleT=setTimeout(()=>{idleT=0;raf=requestAnimationFrame(frame)},200)}
+}
+function kick(){if(raf||document.hidden)return;clearTimeout(idleT);idleT=0;last=0;raf=requestAnimationFrame(frame)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)kick()});
+const D=(x,y,s=1,k='dot',c=ACC,o=1,r=0)=>({x,y,s,k,c,o,r});
+
+// enlaces de pares encontrados (plagio)
+const FOUND=[8,3,5,2,2,3],links=$('#links');
+FOUND.forEach((f,k)=>{for(let p=0;p<f;p++){const l=document.createElementNS(NS,'path');const x=760+k*130,y=650-p*40;l.setAttribute('d',`M${x-18} ${y} H${x+18}`);l.setAttribute('class','ln link');l.dataset.s='10';l.style.transitionDelay=(1.2+p*.08)+'s';links.append(l)}});
+
+function layout(s){
+ const L=[];
+ for(let i=0;i<N;i++){
+  const [a,b,c,d]=R[i];let o;
+  switch(s){
+  case 0:{const t=a*Math.PI*2;o=D(Math.max(50,Math.min(1550,800+Math.cos(t)*(660+b*120))),Math.max(60,Math.min(860,470+Math.sin(t)*(400+b*60))),.75+c*.35,'paper',ACC,.35+d*.35,(c-.5)*50);break}
+  case 1:case 2:case 3:{
+   o=D(330+(a-.5)*44,760-i*4.2,1.45,'paper',ACC,1,(b-.5)*14);
+   if(s>=2&&i===N-1)o=D(560,380,1.45,'paper',ACC,1,-8);
+   if(s>=2&&i===N-2)o=D(616,416,1.45,'paper',ACC,1,7);
+   if(s>=3&&i===N-3)o=D(560,600,1.45,'paper',ACC,1,-4);
+   break}
+  case 4:{o=flowPos(i,R[i][0]);break}
+  case 5:{o=i===0?D(995,366,1.9,'dot',INK):D(1180,245,.3,'dot',ACC,0);break}
+  case 6:{const sz=[21,41,16,16,26],cx=[250,560,920,1100,1380],cols=[5,7,4,4,5];let g=0,j=i;while(j>=sz[g]){j-=sz[g];g++}
+   const rows=Math.ceil(sz[g]/cols[g]),col=j%cols[g],row=Math.floor(j/cols[g]);
+   o=D(cx[g]+(col-(cols[g]-1)/2)*25,460+(row-(rows-1)/2)*25,.8,'dot',g<2?ACC:MID);break}
+  case 7:{const q=i%30,team=Math.floor(q/15),g=Math.floor(q%15/3),r=q%3;
+   o=D(360+g*230+r*60,480+team*100,2.4,team&&g===0?'sqx':'sq',team?MID:ACC,i<30?1:0);if(i>=30)o.s=.4;break}
+  case 8:{const H=[31,13,0,0,0],A=[0,4,8,30,34];let band,idx,hu=i<44;
+   if(hu){idx=i;band=idx<31?0:1;idx=band?idx-31:idx}else{idx=i-44;band=1;let acc=0;for(let k=0;k<5;k++){if(idx<acc+A[k]){band=k;idx=idx-acc+H[k];break}acc+=A[k]}}
+   const col=idx%8,row=Math.floor(idx/8);
+   o=D(280+band*220+(col-3.5)*24,616-row*24,.9,hu?'ring':'dot',ACC);break}
+  case 9:{const ys=[255,305,440,575,625,675],cnt=[0,1,13,20,16,16],row=Math.floor(i/20),col=i%20;
+   o=D(560+col*30,ys[row],.85,'dot',col<cnt[row]?(row===2?INK:ACC):PALE);break}
+  case 10:{const k=Math.floor(i/20),p=Math.floor(i%20/2),sd=i%2;
+   o=D(760+k*130+(sd?18:-18),650-p*40,.9,'dot',p<FOUND[k]?ACC:PALE);break}
+  case 11:{const j=i%60,tm=Math.floor(i/60),col=j%6,row=Math.floor(j/6);const sh=R[j][2];let cc=sh<.45?ACC:sh<.8?MID:PALE;
+   if(tm&&[5,22,37,51].includes(j))cc=cc===ACC?MID:ACC;
+   o=D((tm?660:330)+(col-2.5)*26,470+(row-4.5)*26,.85,'dot',cc);break}
+  case 12:{o=D(120+i*(1360/(N-1)),650+Math.sin(i/7)*14,.4,'dot',i%3?PAST:ACC);break}
+  case 13:{o=ringPos(i,0);break}
+  }
+  L.push(o);
+ }
+ return L;
+}
+// recorridos del flujo: puntos precalculados una sola vez
+const LUTN=512,lut=[0,1,2].map(k=>{const p=$('#r'+k),L=p.getTotalLength(),a=new Float32Array((LUTN+1)*2);for(let j=0;j<=LUTN;j++){const q=p.getPointAtLength(j/LUTN*L);a[j*2]=q.x;a[j*2+1]=q.y}return a});
+const sp=R.map(r=>.035+r[1]*.03),fu=new Float32Array(N);
+function routeXY(k,u,out){const f=u*LUTN,j=f|0,t=f-j,a=lut[k];out[0]=a[j*2]+(a[j*2+2]-a[j*2])*t;out[1]=a[j*2+1]+(a[j*2+3]-a[j*2+1])*t}
+const _p=[0,0];
+function flowPos(i,u){routeXY(i%3,u,_p);return D(_p[0],_p[1],.42,'dot',ACC,Math.min(1,u*10,(1-u)*10))}
+function ringPos(i,t){const ang=i/N*Math.PI*2+t;return D(800+Math.cos(ang)*440,470+Math.sin(ang)*330,.42,'dot',i%2?PAST:ACC,.9)}
+const PASTr=hex(PAST);
+function flowLive(dt){for(let i=0;i<N;i++){const u=fu[i]=(fu[i]+dt*sp[i])%1;routeXY(i%3,u,_p);setLive(i,_p[0],_p[1],.42,Math.min(1,u*10,(1-u)*10),ACCr)}}
+let ringT=0;
+function ringLive(dt){ringT+=dt*.06;for(let i=0;i<N;i++){const ang=i/N*TAU+ringT;setLive(i,800+Math.cos(ang)*440,470+Math.sin(ang)*330,.42,.9,i%2?PASTr:ACCr)}}
+
+// elementos de texto
+const els=[...document.querySelectorAll('.el')];
+const inSteps=v=>{const S=new Set();v.split(',').forEach(p=>{const [a,b]=p.split('-').map(Number);for(let k=a;k<=(b??a);k++)S.add(k)});return S};
+els.forEach(e=>{e._s=inSteps(e.dataset.s);e._p=JSON.parse(e.dataset.p||'{}')});
+const lns=[...document.querySelectorAll('.ln')];lns.forEach(l=>l._s=inSteps(l.dataset.s));
+function placeEl(e,s){
+ const p=e._p[s]||[+e.dataset.x,+e.dataset.y],c=e.classList;
+ const an=c.contains('c')?' translate(-50%,-50%)':c.contains('cx')?' translateX(-50%)':c.contains('cy')?' translateY(-50%)':'';
+ e.style.transform=`translate(${p[0]}px,${p[1]}px)${an}`;
+}
+els.forEach(e=>placeEl(e,[...e._s][0]));
+
+const icons={"bulb": "<path d=\"M9 18h6\"/><path d=\"M10 21h4\"/><path d=\"M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.3 1 2.2h5.2c0-.9.4-1.7 1-2.2A6 6 0 0 0 12 3z\"/>", "tool": "<path d=\"M14.5 6.5a4 4 0 0 0 5 5L12 19a2.1 2.1 0 0 1-3-3z\"/><path d=\"M14.5 6.5L17 4l3 3-2.5 2.5\"/><path d=\"M4 20l3-3\"/>", "flask": "<path d=\"M9.5 3h5\"/><path d=\"M10.5 3v6L5 19a1.5 1.5 0 0 0 1.3 2h11.4A1.5 1.5 0 0 0 19 19l-5.5-10V3\"/><path d=\"M7.5 15h9\"/>", "chart": "<path d=\"M4 20h16\"/><path d=\"M7 16v-5M12 16V7M17 16v-8\"/>", "star": "<path d=\"M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z\"/>", "users": "<circle cx=\"9\" cy=\"8.5\" r=\"3.2\"/><path d=\"M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5\"/><circle cx=\"17\" cy=\"9.5\" r=\"2.5\"/><path d=\"M16 14.2c2.4 0 4 1.6 4.5 4.3\"/>", "search": "<circle cx=\"11\" cy=\"11\" r=\"6.5\"/><path d=\"M16 16l4.5 4.5\"/>"};
+const chip=$('#chip'),parts=[...document.querySelectorAll('#parts p')],pill=$('#pill'),nts=[...document.querySelectorAll('#notes p')];
+let cur=-1,timers=[];
+function hud(s){
+ const [,part,topic,icon]=STEPS[s];
+ if(!topic)chip.classList.add('off');
+ else{const txt=chip.querySelector('span');
+  if(txt.textContent!==topic||chip.classList.contains('off')){chip.classList.add('sw');
+   setTimeout(()=>{txt.textContent=topic;chip.querySelector('svg').innerHTML=icons[icon]||'';chip.style.backgroundColor=`var(--p${part})`;chip.classList.remove('sw','off')},220)}}
+ parts.forEach((p,k)=>p.classList.toggle('on',k===part));
+ if(part<0)pill.style.width='0px';else{pill.style.left=parts[part].offsetLeft+'px';pill.style.width=parts[part].offsetWidth+'px'}
+ $('#count').textContent=`${s+1} / ${STEPS.length}`;
+ $('#bar').style.width=`${s/(STEPS.length-1)*100}%`;
+ nts.forEach(p=>p.classList.toggle('on',+p.dataset.k===s));
+}
+function countUp(e){
+ if(reduce)return;
+ e.querySelectorAll('[data-n]').forEach(el=>{const fin=el.textContent,n=+el.dataset.n,suf=fin.replace(/^[\d.,]+/,''),t0=performance.now()+600;
+  const tick=now=>{const t=Math.max(0,Math.min(1,(now-t0)/1300));el.textContent=Math.round(n*(1-(1-t)**3))+suf;if(t<1)requestAnimationFrame(tick);else el.textContent=fin};
+  el.textContent='0'+suf;requestAnimationFrame(tick)});
+}
+function stopLive(){liveFn=null;timers.forEach(clearTimeout);timers=[]}
+function startLive(fn){
+ if(reduce)return;
+ timers.push(setTimeout(()=>{liveFn=fn;kick()},1500));
+}
+function go(s){
+ s=Math.max(0,Math.min(STEPS.length-1,s));if(s===cur)return;
+ const back=s<cur;stopLive();cur=s;hud(s);
+ try{history.replaceState(null,'','#'+STEPS[s][0])}catch(e){}
+ set(layout(s),true);
+ els.forEach(e=>{const on=e._s.has(s),was=e.classList.contains('vis');
+  if(on){placeEl(e,s);if(!was){e.classList.remove('out');e.classList.add('vis');countUp(e)}}
+  else if(was){e.classList.remove('vis');e.classList.add('out')}});
+ lns.forEach(l=>l.classList.toggle('vis',l._s.has(s)));
+ if(s===4){for(let i=0;i<N;i++)fu[i]=R[i][0];startLive(flowLive)}
+ if(s===5&&!reduce)timers.push(setTimeout(()=>{if(cur===5){const L=layout(5);L[0].y=432;set(L,false)}},2300));
+ if(s===5&&reduce){const L=layout(5);L[0].y=432;set(L,false,true)}
+ if(s===13){ringT=0;startLive(ringLive)}
+}
+// escala del escenario
+function fit(){const k=Math.min(innerWidth/1600,innerHeight/900);$('#stage').style.transform=`scale(${k}) translate(-800px,-450px)`;
+ SC=k;DPR=Math.min(devicePixelRatio||1,2);cv.width=Math.round(1600*SC*DPR);cv.height=Math.round(900*SC*DPR);makeSprites();if(!raf)draw(performance.now());if(cur>=0)hud(cur)}
+addEventListener('resize',fit);fit();
+
+const next=()=>go(cur+1),prev=()=>go(cur-1);
+$('#next').onclick=e=>{e.stopPropagation();next()};
+$('#prev').onclick=e=>{e.stopPropagation();prev()};
+let notesOn=false;
+function toggleNotes(){notesOn=!notesOn;$('#notes').classList.toggle('show',notesOn);$('#nts').setAttribute('aria-pressed',notesOn)}
+$('#nts').onclick=e=>{e.stopPropagation();toggleNotes()};
+function toggleFs(){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}}
+$('#fs').onclick=e=>{e.stopPropagation();toggleFs()};
+$('#view').addEventListener('click',e=>{e.clientX<innerWidth*.25?prev():next()});
+addEventListener('keydown',e=>{
+ if(e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key;
+ if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(k)){e.preventDefault();next()}
+ else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k)){e.preventDefault();prev()}
+ else if(k==='Home')go(0);else if(k==='End')go(STEPS.length-1);
+ else if(k==='n'||k==='N')toggleNotes();else if(k==='f'||k==='F')toggleFs();
+});
+let wl=0;$('#view').addEventListener('wheel',e=>{e.preventDefault();const now=Date.now();if(now<wl||Math.abs(e.deltaY)+Math.abs(e.deltaX)<12)return;wl=now+1100;(e.deltaY+e.deltaX>0)?next():prev()},{passive:false});
+let tx0=null;$('#view').addEventListener('touchstart',e=>{tx0=e.touches[0].clientX},{passive:true});
+$('#view').addEventListener('touchend',e=>{if(tx0===null)return;const dx=e.changedTouches[0].clientX-tx0;tx0=null;if(Math.abs(dx)>50)dx<0?next():prev()},{passive:true});
+setTimeout(()=>$('#hint').style.opacity='0',9000);
+// inicio: las hojas llegan desde el centro
+const h=location.hash.slice(1),start=Math.max(0,STEPS.findIndex(x=>x[0]===h));
+set(layout(0).map(o=>({...o,x:800,y:470,s:.2,o:0})),false,true);
+requestAnimationFrame(()=>requestAnimationFrame(()=>go(start)));
+}
+</script>
+</body>
+</html>

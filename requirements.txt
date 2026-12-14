@@ -1,0 +1,5 @@
+# Python 3 (probado con 3.14). Los scripts usan sobre todo la biblioteca estándar.
+openpyxl>=3.1        # planillas Excel (skills y evaluar.py)
+# Opcionales, para que las skills lean más formatos de entrega:
+# Pillow>=10         # imágenes
+# pypdf>=4           # PDF

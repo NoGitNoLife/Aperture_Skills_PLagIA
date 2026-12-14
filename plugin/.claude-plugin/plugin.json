@@ -1,0 +1,6 @@
+{
+  "name": "calificacion-integridad-academica",
+  "displayName": "Calificación e integridad académica",
+  "version": "1.0.0",
+  "description": "Cuatro skills para preparar entregas de un curso, calificarlas con rúbrica y revisar plagio entre estudiantes y uso de IA, con planilla Excel y reportes Word."
+}

@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "Si usas este software o sus resultados, cítalo así."
+title: "PlagIA: skills de Claude para calificación, detección de plagio y de uso de IA, con benchmark reproducible"
+type: software
+authors:
+  - family-names: "Mejia"
+    given-names: "Luis"
+  - family-names: "Gomez"
+    given-names: "Violeta"
+version: "1.0.0"
+date-released: "2026-12-13"
+license: MIT
+keywords:
+  - integridad académica
+  - detección de plagio
+  - detección de texto generado por IA
+  - calificación automática
+  - Claude skills
+  - benchmark

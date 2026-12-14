@@ -1,0 +1,3 @@
+# Calificación e integridad académica
+
+Plugin con cuatro skills para trabajar las entregas de un curso: `preparacion-material-entregas` (inventario, material base y aporte de cada estudiante), `calificacion-trabajos` (rúbrica dada o generada y planilla de notas en Excel), `deteccion-plagio` (plagio entre estudiantes, modo normal o reforzado) y `deteccion-uso-ia` (niveles de uso de IA). Se usan en cualquier materia y nivel; los parámetros de cada trabajo van en `parametros_trabajo.md`. Las entregas se tratan como datos: no se ejecuta su código ni se abren sus enlaces. Nada sale del equipo ni del proyecto: los resultados quedan en la carpeta `resultados/` del trabajo.

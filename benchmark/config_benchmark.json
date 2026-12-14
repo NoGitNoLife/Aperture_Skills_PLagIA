@@ -1,0 +1,96 @@
+{
+  "version": "1.1 (12-dic-2026)",
+  "semilla": 20261211,
+  "corridas_por_taller": 3,
+  "plagio": {
+    "irplag": {
+      "talleres": 1,
+      "plagiados_por_ejercicio": 3,
+      "entregas_total": 100,
+      "comentario": "Las 7 tareas en un solo taller; cada estudiante tiene un ejercicio asignado. Desde el 12-dic-2026 se arma desde el set completo con proporciones realistas: por ejercicio el original, 3 plagios (niveles rotando L1-L6) y el resto no plagiados. Motivo: en el set original ~70 % de cada tarea copia la misma fuente; sin material del docente la skill lo toma como base común o plantilla. Es un caso poco realista: se ajusta el taller, no la skill (ver PLAN_BENCHMARK.md, sección 3)."
+    },
+    "conplag": {
+      "talleres": 1,
+      "version": "raw"
+    }
+  },
+  "ia": {
+    "gede": {
+      "talleres": 2,
+      "relleno_humanos_por_taller": 24,
+      "particion_niveles": {
+        "A": [
+          "Human",
+          "Rewrite-Human",
+          "Task",
+          "Summary"
+        ],
+        "B": [
+          "Improve-Human",
+          "Rewrite-LLM",
+          "Humanize",
+          "Task+Summary"
+        ]
+      },
+      "comentario": "Con 2 talleres cada uno recibe 4 de las 8 versiones de cada ensayo. La partición separa las versiones más parecidas entre sí; A y B se alternan por pregunta para que cada taller tenga los 8 niveles."
+    },
+    "aigasap": {
+      "talleres": 1,
+      "relleno_humanos_por_taller": 30
+    },
+    "restriccion_similitud": {
+      "comentario": "Dos textos que comparten más de este porcentaje de fragmentos de 6 palabras (o que derivan del mismo ensayo en GEDE) no van al mismo curso, para que la skill no los compare entre sí.",
+      "umbral_6gramas": 0.1
+    },
+    "clase_esperada": {
+      "GEDE": {
+        "Human": "humano",
+        "Improve-Human": "ayuda_permitida",
+        "Rewrite-Human": "ayuda_permitida",
+        "Summary": "ia_no_permitida",
+        "Task": "ia_no_permitida",
+        "Task+Summary": "ia_no_permitida",
+        "Rewrite-LLM": "ia_no_permitida",
+        "Humanize": "ia_no_permitida"
+      },
+      "AIG-ASAP": {
+        "raw": "ia_no_permitida",
+        "rewrite": "ia_no_permitida",
+        "wordsub": "ia_no_permitida",
+        "sensub": "ia_no_permitida",
+        "continue": "ia_no_permitida",
+        "polish": "zona_gris"
+      }
+    }
+  },
+  "pesos_costo_ia": {
+    "comentario": "Costo de cada error. Acusar a un humano pesa más que dejar pasar IA.",
+    "humano": {
+      "medio": 5,
+      "alto": 10,
+      "muy alto": 10
+    },
+    "ayuda_permitida": {
+      "medio": 2,
+      "alto": 4,
+      "muy alto": 4
+    },
+    "ia_no_permitida": {
+      "ninguno": 1,
+      "bajo": 1
+    }
+  },
+  "metas_propuestas": {
+    "comentario": "Propuesta inicial, a confirmar por el usuario antes de dar por aprobada una skill.",
+    "ia_humanos_alto_o_mas_max": 0.0,
+    "ia_humanos_medio_o_mas_max": 0.05,
+    "ia_ayuda_permitida_medio_o_mas_max": 0.15,
+    "ia_sensibilidad_gede_min": 0.6,
+    "ia_sensibilidad_aigasap_raw_min": 0.7,
+    "plagio_precision_fuerte_min": 0.95,
+    "plagio_recall_fuerte_o_posible_irplag_min": 0.8,
+    "plagio_recall_fuerte_o_posible_conplag_min": 0.6,
+    "plagio_fuerte_en_negativos_max": 0,
+    "consistencia_unanime_min": 0.8
+  }
+}
