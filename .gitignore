@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Datasets originales completos y textos reconstruidos: los crea datos/descargar_originales.py
+datos/originales/
+datos/DB_Redux/GEDE/gede_redux.csv
+datos/DB_Redux/AIG-ASAP/aigasap_redux.csv
+
+# Carpetas que generan los scripts al reproducir el benchmark
+ejecucion*/
+simulacion*/
+**/resultados_benchmark/
+*.parcial
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*
+.vscode/
+.idea/
